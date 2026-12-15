@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Catalog review - {{SOURCE}}</title>
+<style>
+  :root {
+    --paper:#f6f8f7; --ink:#142e2a; --line:#d9e2df; --muted:#526963;
+    --green:#00644d; --gold:#974313; --text:Inter, "Segoe UI", Arial, sans-serif;
+  }
+  * {box-sizing:border-box}
+  body {margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 var(--text)}
+  main,header>div {width:min(1152px, 92%); margin:auto}
+  header {background:#113c33; color:white}
+  header>div,.row,.controls,.filters,.mark {display:flex; align-items:center}
+  header>div {justify-content:space-between; min-height:68px; gap:24px}
+  .mark {gap:12px; font-weight:650; letter-spacing:-.35px; font-size:19px}
+  .symbol {display:grid; width:28px; height:28px; place-items:center; color:#153c31;
+    font-size:20px; font-weight:750; border-radius:7px; background:#ccf395}
+  .file {color:#d7e6df; font:14px/1.4 Consolas, monospace; overflow-wrap:anywhere; text-align:right}
+  .row,.controls {justify-content:space-between; gap:18px; flex-wrap:wrap}
+  .row {margin:36px 0 25px}
+  h1 {font-size:clamp(30px, 3.85vw, 44px); line-height:1.15; margin:0; letter-spacing:-1.65px;font-weight:660}
+  h2 {font-size:18px; line-height:1.3; margin:0 0 8px}
+  p {margin:8px 0 0; color:var(--muted)}
+  button,input {font:inherit; color:inherit}
+  button {border:0; cursor:pointer; font-weight:600}
+  input,button {border-radius:8px}
+  button:focus-visible,input:focus-visible {outline:3px solid #3685c4; outline-offset:2px}
+  button:disabled {opacity:.5; cursor:default}
+  #export {background:var(--green); color:#fff; min-height:46px; padding:0 21px; box-shadow:0 1px 2px #04201530}
+  #export:hover:not(:disabled) {background:#06493d}
+  .stats {display:grid; grid-template-columns:repeat(3,1fr); gap:0; background:white; border:1px solid var(--line);
+    border-radius:13px; padding:20px 0; margin-bottom:25px}
+  .stats div {padding:0 26px; border-left:1px solid var(--line)}
+  .stats div:first-child {border:none}
+  .stats span {display:block; font-weight:550; font-size:14px; color:var(--muted)}
+  .stats b {display:block; font:650 36px/1.18 var(--text); margin-top:5px; letter-spacing:-1px}
+  .stats .ok {color:var(--green)}
+  .stats .holdnum {color:var(--gold)}
+  .controls {margin-bottom:13px}
+  .filters {background:#e6ece9; padding:4px; gap:3px; border-radius:11px}
+  .filters button {padding:7px 15px; background:transparent; font-size:14px; color:#415e55}
+  button[aria-pressed="true"] {color:var(--green); background:#fff; box-shadow:0 1px 4px #15332922}
+  input {width:284px; max-width:100%; background:#fff; padding:10px 14px; border:1px solid #c7d3cf; font-size:14px}
+  input::placeholder {color:#536b63}
+  .sheet {background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden}
+  .scroll {overflow:auto}
+  table {border-collapse:collapse; text-align:left; width:100%; min-width:765px; table-layout:fixed}
+  td,th {padding:14px 16px; border-bottom:1px solid #e0e7e4; vertical-align:middle; overflow-wrap:anywhere}
+  th {white-space:nowrap; background:#ecf1ef; color:#405d54; font-size:12px; font-weight:650;
+    letter-spacing:.65px; text-transform:uppercase}
+  th:first-child {width:7%} th:nth-child(2){width:15%} th:nth-child(3){width:30%}
+  th:nth-child(4){width:11%} th:nth-child(5){width:14%}
+  td {font-size:14.5px}
+  td:first-child,td:last-child {color:var(--muted)}
+  td:nth-child(2),td:nth-child(4) {font-family:"IBM Plex Mono",Consolas,monospace; font-size:14px}
+  td:nth-child(4),th:nth-child(4) {text-align:right}
+  td:nth-child(3) {font-weight:550}
+  td span {display:inline-flex; align-items:center; gap:6px; border-radius:6px; padding:4px 9px; font-size:13px; font-weight:620}
+  td span::before {content:""; width:6px; height:6px; border-radius:50%; background:currentColor}
+  .ready {color:var(--green); background:#e1f4e9}
+  .hold {color:var(--gold); background:#fff0d9}
+  [data-state="hold"] td:last-child {color:var(--gold)}
+  #count {margin:0; padding:13px 16px; font-size:13px; font-weight:500}
+  #notice {margin:30px 0 46px; max-width:770px}
+  #notice p {font-size:14px}
+  code {font-size:13px; background:#e6ece9; padding:1px 5px; border-radius:3px}
+  [hidden]{display:none!important}
+  @media(max-width:740px){
+    header>div {padding:14px 0; min-height:0; flex-wrap:wrap; gap:8px}
+    .mark {font-size:17px} .file {font-size:13px}
+    .row {margin:26px 0 22px} .row p {font-size:14px}
+    .stats div {padding:0 10px} .stats span {font-size:12px;line-height:16px;min-height:32px} .stats b {font-size:30px}
+    .filters button {font-size:13px; padding:7px 11px}
+    .controls {gap:10px} input {width:100%}
+    .filters {width:100%} .filters button {flex:1; white-space:nowrap}
+    table,tbody{display:block; min-width:0}
+    thead{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+    tr:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr) auto; gap:8px 12px;
+      align-items:center; border-bottom:1px solid var(--line); padding:16px}
+    td{display:block; border:0; padding:0}
+    td:first-child {grid-area:1/1; font-size:12px}
+    td:first-child::before {content:"Line "}
+    td:nth-child(2){grid-area:1/2; font-size:13px}
+    td:nth-child(3){grid-area:2/1/3/3; font-size:16px}
+    td:nth-child(4){grid-area:2/3; max-width:112px}
+    td:nth-child(5){grid-area:1/3; justify-self:end}
+    td:nth-child(6){grid-area:3/1/4/4; font-size:13px}
+    tr[data-state="ready"] td:last-child{display:none}
+  }
+  @media print {body,header {background:white;color:black}.file{color:black} .controls,#export,.symbol {display:none}
+    main,header>div{width:100%} table{min-width:0} td,th{font-size:10px!important;padding:6px}
+    .scroll,.sheet{overflow:visible} tr{break-inside:avoid} .stats {padding:10px 0}}
+</style>
+</head>
+<body>
+<header><div><div class="mark"><span class="symbol" aria-hidden="true">✓</span>Shopify Draft Check</div>
+<span class="file">{{SOURCE}}</span></div></header>
+<main>
+  <section class="row">
+    <div><h1>Catalog review</h1><p>Check flagged rows before importing your products.</p></div>
+    <button type="button" id="export" {{DISABLED}}>Download {{READY}} drafts</button>
+  </section>
+  <div class="stats">
+    <div><span>Products checked</span><b>{{TOTAL}}</b></div>
+    <div><span>Ready for draft</span><b class="ok">{{READY}}</b></div>
+    <div><span>Needs review</span><b class="holdnum">{{HELD}}</b></div>
+  </div>
+  <div class="controls">
+    <div role="group" class="filters" aria-label="Product status">
+      <button type="button" data-filter="all" aria-pressed="true">All rows</button>
+      <button type="button" data-filter="hold" aria-pressed="false">Review ({{HELD}})</button>
+      <button type="button" data-filter="ready" aria-pressed="false">Ready ({{READY}})</button>
+    </div>
+    <input type="search" id="search" placeholder="Find SKU, product or issue" aria-label="Find SKU, product or issue">
+  </div>
+  <div class="sheet">
+    <div class="scroll" tabindex="0" role="region" aria-label="Review results">
+      <table aria-label="Catalog checks by source line">
+        <thead><tr><th>Line</th><th>SKU</th><th>Product</th><th>Price</th><th>Status</th><th>Result</th></tr></thead>
+        <tbody>{{ROWS}}</tbody>
+      </table>
+    </div>
+    <p id="count" aria-live="polite">{{TOTAL}} of {{TOTAL}} products</p>
+  </div>
+  <section id="notice">
+    <h2>Next steps</h2>
+    <p>Correct the flagged lines in the source CSV and run the check again. Both sides of a duplicate are held for review. The download includes every ready row across all filters, with <code>Status=draft</code> and <code>Published on online store=false</code>.</p>
+    <p>Use this file for new, single-variant products. Confirm prices, image access and the import preview in Shopify. This offline check only examines URL syntax.</p>
+  </section>
+  <noscript>Use the Python command with --csv to export, or open this report with JavaScript enabled.</noscript>
+  <textarea hidden id="payload">{{DRAFTS}}</textarea>
+</main>
+<script>
+  const rows = Array.from(document.querySelectorAll("tbody tr"));
+  const filters = Array.from(document.querySelectorAll("button[data-filter]"));
+  const search = document.getElementById("search");
+  const count = document.getElementById("count");
+  let state = "all";
+  function updateRows() {
+    const needle = search.value.trim().toLowerCase();
+    let visible = 0;
+    for (const row of rows) {
+      const matchesStatus = state === "all" || state === row.dataset.state;
+      const matchesSearch = row.textContent.toLowerCase().includes(needle);
+      row.hidden = !(matchesStatus && matchesSearch);
+      if (!row.hidden) visible++;
+    }
+    count.textContent = visible ? visible + " of " + rows.length + " products" : "No matching products. Clear the search or change the filter.";
+  }
+  for (const button of filters) {
+    button.addEventListener("click", () => {
+      state = button.dataset.filter;
+      for (const item of filters) {
+        item.setAttribute("aria-pressed", String(item === button));
+      }
+      updateRows();
+    });
+  }
+  search.addEventListener("input", updateRows);
+  document.getElementById("export").addEventListener("click", () => {
+    const csv = document.getElementById("payload").value;
+    if (!csv) return;
+    const file = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
+    const link = document.createElement("a");
+    link.href = file;
+    link.download = "shopify-drafts.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(file), 30000);
+  });
+</script>
+</body>
+</html>

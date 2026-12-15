@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.codex-memory/
+.env*
+*.csv
+!examples/catalog.csv
+*.html
+!report.html
+!examples/review.html
+.DS_Store
+Thumbs.db
